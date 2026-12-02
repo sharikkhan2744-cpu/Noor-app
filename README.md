@@ -13,7 +13,8 @@ This repository includes `.github/workflows/build-apk.yml`, which automatically 
 4. Once it completes, scroll down to **Artifacts** and download **`Islamic-Studio-AI-Debug-APK`**.
 5. Extract the ZIP to get `app-debug.apk` and install it on your Android device.
 
-### Optional: Signed Release APK on GitHub Actions
+### Optional: GitHub Secrets for Firebase & Signed Release APK
+- `GOOGLE_SERVICES_JSON_BASE64` (or `GOOGLE_SERVICES_JSON`): Optional if `app/google-services.json` was excluded when pushing to GitHub, so Firebase & Google Sign-In are included in the CI APK.
 To also generate `Islamic-Studio-AI-Release-APK`, add these Repository Secrets under **Settings → Secrets and variables → Actions**:
 - `KEYSTORE_BASE64`: Base64-encoded contents of your `.jks` release keystore
 - `STORE_PASSWORD`: Keystore password

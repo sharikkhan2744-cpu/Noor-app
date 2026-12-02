@@ -27,8 +27,20 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare debug keystore, env, and Android SDK licenses
+      - name: Prepare debug keystore, env, Firebase config, and Android SDK licenses
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          GOOGLE_SERVICES_JSON_RAW: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          if [ ! -f app/google-services.json ]; then
+            if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+              echo "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n' | base64 -d > app/google-services.json
+            elif [ -n "$GOOGLE_SERVICES_JSON_RAW" ]; then
+              printf '%s' "$GOOGLE_SERVICES_JSON_RAW" > app/google-services.json
+            else
+              echo "::warning::app/google-services.json not found in repository. Building APK with passthrough; add app/google-services.json or GOOGLE_SERVICES_JSON_BASE64 secret for Firebase/Google Sign-In."
+            fi
+          fi
           if [ -f debug.keystore.base64 ]; then
             tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore || rm -f debug.keystore
           fi

@@ -9,7 +9,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -184,7 +183,10 @@ class AuthRepository(
         credentialManager: CredentialManager
     ): Result<AuthCredential> {
         return try {
-            val clientId = activity.getString(R.string.default_web_client_id)
+            val clientId = resolveDefaultWebClientId(activity)
+                ?: return Result.failure(
+                    IllegalStateException("Google Sign-In configuration missing: default_web_client_id not found.")
+                )
             val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
             val request = GetCredentialRequest.Builder().addCredentialOption(signInOption).build()
             val cred = credentialManager.getCredential(activity, request).credential
